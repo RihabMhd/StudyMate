@@ -7,6 +7,7 @@ from app.core.database import get_db
 from app.core.security import create_access_token, hash_password, verify_password
 from app.modules.utilisateurs.models import Utilisateur
 from app.modules.utilisateurs.schemas import Token, UtilisateurCreate, UtilisateurRead
+from app.modules.auth.dependencies import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -35,3 +36,7 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
     if not user or not verify_password(form.password, user.mot_de_passe_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants invalides")
     return Token(access_token=create_access_token(str(user.id), user.role))
+
+@router.get("/me", response_model=UtilisateurRead)
+def me(user: Utilisateur = Depends(get_current_user)):
+    return user
